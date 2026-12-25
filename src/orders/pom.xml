@@ -183,6 +183,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <jmxPort>9012</jmxPort>
+                    <arguments>
+                        <argument>--server.port=8086</argument>
+                    </arguments>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

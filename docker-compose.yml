@@ -1,0 +1,37 @@
+services:
+  catalog:
+    image: retail-catalog:1.0
+    container_name: retail-catalog
+    ports:
+      - "8081:8080"
+    restart: unless-stopped
+
+  cart:
+    image: retail-cart:1.0
+    container_name: retail-cart
+    ports:
+      - "8082:8080"
+    restart: unless-stopped
+
+  order:
+    image: retail-orders:1.0
+    container_name: retail-orders
+    ports:
+      - "8083:8080"
+    restart: unless-stopped
+
+  checkout:
+    image: retail-checkout:1.0
+    container_name: retail-checkout
+    ports:
+      - "8084:8080"
+    environment:
+      RETAIL_CHECKOUT_ENDPOINTS_ORDERS: http://order:8080
+    restart: unless-stopped
+
+  ui:
+    image: retail-ui:1.1
+    container_name: retail-ui
+    ports:
+      - "8090:8080"
+    restart: unless-stopped

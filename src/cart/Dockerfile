@@ -1,10 +1,12 @@
-FROM eclipse-temurin:21-jre
+FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-USER appuser
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn package -DskipTests
 
-COPY ./ATTRIBUTION.md ./LICENSES.md
-COPY --chown=appuser:appuser --from=build-env /app.jar .
-
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/carts-0.0.1-SNAPSHOT.jar ./cart.jar
 EXPOSE 8080
-
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]
+ENTRYPOINT ["java", "-jar", "cart.jar"]

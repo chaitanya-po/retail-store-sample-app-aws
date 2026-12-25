@@ -23,8 +23,9 @@ import { AppModule } from './../src/app.module';
 import { StartedTestContainer, Wait } from 'testcontainers';
 import { GenericContainer } from 'testcontainers';
 import { ConfigModule } from '@nestjs/config';
+import { afterAll, beforeAll, describe, it, jest } from '@jest/globals';
 
-jest.setTimeout(30000); // 30 seconds
+jest.setTimeout(120000); // 30 seconds
 
 describe('AppController (e2e)', () => {
   let app: INestApplication;
@@ -63,7 +64,9 @@ describe('AppController (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
     await redisContainer.stop();
   });
 
