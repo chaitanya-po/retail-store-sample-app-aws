@@ -1,3 +1,4 @@
+
 pipeline {
   agent any
 
@@ -35,12 +36,14 @@ pipeline {
 
     stage('Catalog - Go Build and Test') {
       steps {
-        dir('src/catalog') {
-          sh '''
-            go version
-            go test ./...
-            go build ./...
-          '''
+        withEnv(['GODEBUG=http2client=0']) {
+          dir('src/catalog') {
+            sh '''
+              go version
+              go test ./...
+              go build ./...
+            '''
+          }
         }
       }
     }
