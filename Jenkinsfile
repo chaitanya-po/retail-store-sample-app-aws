@@ -55,7 +55,7 @@ pipeline {
             node --version
             corepack yarn --version
 
-            corepack yarn install --frozen-lockfile
+            corepack yarn install --frozen-lockfile --registry https://registry.npmjs.orgcorepack yarn install --frozen-lockfile
             corepack yarn build
             corepack yarn test:integration --runInBand
           '''
