@@ -63,6 +63,38 @@ pipeline {
                 }
             }
         }
+
+                stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner-CLI'
+
+                    withSonarQubeEnv('SonarQube-Local') {
+                        sh "${scannerHome}/bin/sonar-scanner"
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 10, unit: 'MINUTES') {
+                    script {
+                        def qualityGate = waitForQualityGate(
+                            abortPipeline: false,
+                            webhookSecretId: 'sonarqube-webhook-secret'
+                        )
+
+                        echo "SonarQube Quality Gate: ${qualityGate.status}"
+
+                        if (qualityGate.status != 'OK') {
+                            currentBuild.result = 'UNSTABLE'
+                            echo 'Quality Gate requires review before enforcement.'
+                        }
+                    }
+                }
+            }
+        }
     }
 
     post {
