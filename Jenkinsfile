@@ -95,6 +95,52 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Image Build') {
+            steps {
+                script {
+                    def gitSha = sh(
+                        script: 'git rev-parse --short=12 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    def imageTag = "${env.BUILD_NUMBER}-${gitSha}"
+
+                    echo "Building Docker images with tag: ${imageTag}"
+
+                    withEnv(["IMAGE_TAG=${imageTag}"]) {
+                        sh '''
+                            set -eu
+
+                            docker build \
+                                -t retail-catalog:${IMAGE_TAG} \
+                                -f src/catalog/Dockerfile \
+                                src/catalog
+
+                            docker build \
+                                -t retail-cart:${IMAGE_TAG} \
+                                -f src/cart/Dockerfile \
+                                src/cart
+
+                            docker build \
+                                -t retail-orders:${IMAGE_TAG} \
+                                -f src/orders/Dockerfile \
+                                src/orders
+
+                            docker build \
+                                -t retail-checkout:${IMAGE_TAG} \
+                                -f src/checkout/Dockerfile \
+                                .
+
+                            docker build \
+                                -t retail-ui:${IMAGE_TAG} \
+                                -f src/ui/Dockerfile \
+                                .
+                        '''
+                    }
+                }
+            }
+        }
     }
 
     post {
