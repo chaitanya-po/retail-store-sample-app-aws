@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -64,7 +63,7 @@ pipeline {
             }
         }
 
-                stage('SonarQube Analysis') {
+        stage('SonarQube Analysis') {
             steps {
                 script {
                     def scannerHome = tool 'SonarScanner-CLI'
@@ -139,6 +138,80 @@ pipeline {
                         '''
                     }
                 }
+            }
+        }
+
+        stage('Trivy Vulnerability Scan') {
+            steps {
+                script {
+                    def gitSha = sh(
+                        script: 'git rev-parse --short=12 HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    def imageTag = "${env.BUILD_NUMBER}-${gitSha}"
+
+                    echo "Scanning Docker images with tag: ${imageTag}"
+
+                    withEnv(["IMAGE_TAG=${imageTag}"]) {
+                        sh '''
+                            set -eu
+
+                            mkdir -p reports/trivy
+
+                            trivy --config "" --timeout 30m image \
+                                --ignorefile "" \
+                                --scanners vuln \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                --format json \
+                                --output reports/trivy/catalog.json \
+                                retail-catalog:${IMAGE_TAG}
+
+                            trivy --config "" --timeout 30m image \
+                                --ignorefile "" \
+                                --scanners vuln \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                --format json \
+                                --output reports/trivy/cart.json \
+                                retail-cart:${IMAGE_TAG}
+
+                            trivy --config "" --timeout 30m image \
+                                --ignorefile "" \
+                                --scanners vuln \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                --format json \
+                                --output reports/trivy/orders.json \
+                                retail-orders:${IMAGE_TAG}
+
+                            trivy --config "" --timeout 30m image \
+                                --ignorefile "" \
+                                --scanners vuln \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                --format json \
+                                --output reports/trivy/checkout.json \
+                                retail-checkout:${IMAGE_TAG}
+
+                            trivy --config "" --timeout 30m image \
+                                --ignorefile "" \
+                                --scanners vuln \
+                                --severity HIGH,CRITICAL \
+                                --exit-code 0 \
+                                --format json \
+                                --output reports/trivy/ui.json \
+                                retail-ui:${IMAGE_TAG}
+                        '''
+                    }
+                }
+
+                archiveArtifacts(
+                    artifacts: 'reports/trivy/*.json',
+                    fingerprint: true,
+                    allowEmptyArchive: false
+                )
             }
         }
     }
