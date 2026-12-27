@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: retail-store-ingress
+  namespace: retail-store
+spec:
+  ingressClassName: cloud-provider-kind
+  rules:
+    - host: retail-store.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: retail-store-ui
+                port:
+                  number: 8080

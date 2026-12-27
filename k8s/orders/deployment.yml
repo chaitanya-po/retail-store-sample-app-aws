@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-store-orders
+  namespace: retail-store
+  labels:
+    app: retail-store-orders
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: retail-store-orders
+  template:
+    metadata:
+      labels:
+        app: retail-store-orders
+    spec:
+      containers:
+        - name: orders
+          image: retail-orders:19-84b642fa8420
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP

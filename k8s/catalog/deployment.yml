@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-store-catalog
+  namespace: retail-store
+  labels:
+    app: retail-catalog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: retail-catalog
+  template:
+    metadata:
+      labels:
+        app: retail-catalog
+    spec:
+      containers:
+        - name: catalog
+          image: retail-catalog:19-84b642fa8420
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP

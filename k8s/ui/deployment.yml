@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-store-ui
+  namespace: retail-store
+  labels:
+    app: retail-store-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: retail-store-ui
+  template:
+    metadata:
+      labels:
+        app: retail-store-ui
+    spec:
+      containers:
+        - name: ui
+          image: retail-ui:19-84b642fa8420
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: RETAIL_UI_ENDPOINTS_ORDERS
+              value: "http://retail-store-orders:8080"
+
+            - name: RETAIL_UI_ENDPOINTS_CHECKOUT
+              value: "http://retail-store-checkout:8080"
+
+            - name: RETAIL_UI_ENDPOINTS_CARTS
+              value: "http://retail-store-cart:8080"
+
+            - name: RETAIL_UI_ENDPOINTS_CATALOG
+              value: "http://retail-store-catalog:8080"

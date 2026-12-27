@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-store-cart
+  namespace: retail-store
+  labels:
+    app: retail-cart
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: retail-cart
+  template:
+    metadata:
+      labels:
+        app: retail-cart
+    spec:
+      containers:
+        - name: cart
+          image: retail-cart:19-84b642fa8420
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP

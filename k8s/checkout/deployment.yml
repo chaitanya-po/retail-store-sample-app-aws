@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: retail-store-checkout
+  namespace: retail-store
+  labels:
+    app: retail-store-checkout
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: retail-store-checkout
+  template:
+    metadata:
+      labels:
+        app: retail-store-checkout
+    spec:
+      containers:
+        - name: checkout
+          image: retail-checkout:19-84b642fa8420
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: RETAIL_CHECKOUT_ENDPOINTS_ORDERS
+              value: "http://retail-store-orders:8080"
